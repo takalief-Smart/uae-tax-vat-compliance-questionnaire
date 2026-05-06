@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبيان ضريبة القيمة المضافة (VAT) - تكاليف | الاستشارات الضريبية في الإمارات</title>
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- SheetJS -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .main-header {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .company-badge {
+            background: rgba(82, 183, 136, 0.3);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            display: inline-block;
+            font-weight: 600;
+            border: 1px solid #52b788;
+            color: white;
+        }
+        
+        .uae-badge {
+            background: linear-gradient(135deg, #00732f 0%, #c8102e 100%);
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            margin-right: 10px;
+        }
+        
+        .vat-badge {
+            background: #c8102e;
+            color: white;
+            padding: 0.2rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            margin-right: 8px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            margin-bottom: 2rem;
+            background-color: #f8faf8;
+            border: 1px solid #e4f2e4;
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            color: white;
+            border-radius: 20px 20px 0 0 !important;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            border-bottom: 2px solid #52b788;
+        }
+        
+        .btn-custom {
+            background: #52b788;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-custom:hover {
+            background: #2d6a4e;
+            transform: scale(1.05);
+            color: white;
+        }
+        
+        .btn-excel {
+            background: #1e4a3b;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .btn-excel:hover {
+            background: #2d6a4e;
+            color: white;
+        }
+        
+        .btn-pdf {
+            background: #4a6b5a;
+            color: white;
+            border: 2px solid #52b788;
+        }
+        
+        .form-label {
+            color: #2d6a4e;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e4f2e4;
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #52b788;
+            box-shadow: 0 0 0 0.2rem rgba(82, 183, 136, 0.25);
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid #e4f2e4;
+            transition: all 0.3s ease;
+        }
+        
+        .section-card:hover {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            border-color: #52b788;
+        }
+        
+        .section-title {
+            color: #1e4a3b;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid #52b788;
+            display: inline-block;
+        }
+        
+        .section-title i {
+            color: #52b788;
+            margin-left: 10px;
+        }
+        
+        .info-box {
+            background: #e8f5e9;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-right: 4px solid #52b788;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-right: 4px solid #ffc107;
+        }
+        
+        .calc-box {
+            background: #f0f7f0;
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-top: 1rem;
+            border: 2px solid #52b788;
+        }
+        
+        .declaration-box {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.2rem;
+            border: 1px solid #dee2e6;
+            margin-top: 1.5rem;
+        }
+        
+        .required-field::after {
+            content: "*";
+            color: #dc3545;
+            margin-right: 4px;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+            border-radius: 50px 50px 0 0;
+            border-top: 3px solid #52b788;
+        }
+        
+        .footer-links {
+            color: #e4f2e4;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .footer-links:hover {
+            color: #52b788;
+        }
+        
+        .contact-item {
+            margin-bottom: 10px;
+            color: #e4f2e4;
+        }
+        
+        .contact-item i {
+            color: #52b788;
+            margin-left: 10px;
+            width: 20px;
+        }
+        
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(82, 183, 136, 0.2);
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 5px;
+            color: #52b788;
+            transition: all 0.3s ease;
+            border: 1px solid #52b788;
+        }
+        
+        .social-icon:hover {
+            background: #52b788;
+            color: #0e3b2c;
+            transform: translateY(-3px);
+        }
+        
+        .nav-tabs-custom {
+            border-bottom: 3px solid #52b788;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            border-radius: 50px;
+            padding: 0.5rem;
+        }
+        
+        .nav-tabs-custom .nav-link {
+            color: white !important;
+            font-weight: 600;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-tabs-custom .nav-link i {
+            color: white;
+        }
+        
+        .nav-tabs-custom .nav-link.active {
+            color: #1e4a3b !important;
+            background: #52b788;
+            border: 2px solid white;
+        }
+        
+        .preview-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            border: 2px solid #52b788;
+            margin-bottom: 1.5rem;
+        }
+        
+        .preview-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px dashed #e4f2e4;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .preview-label {
+            font-weight: 600;
+            color: #1e4a3b;
+            width: 45%;
+        }
+        
+        .preview-value {
+            color: #2d6a4e;
+            width: 55%;
+            text-align: left;
+        }
+        
+        .currency-badge {
+            background: #52b788;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .rate-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .rate-standard {
+            background: #c8102e;
+            color: white;
+        }
+        
+        .rate-zero {
+            background: #00732f;
+            color: white;
+        }
+        
+        .rate-exempt {
+            background: #ffc107;
+            color: #856404;
+        }
+        
+        /* PDF Export Container */
+        #pdf-export-container {
+            position: fixed;
+            top: -99999px;
+            left: -99999px;
+            width: 800px;
+            background: white;
+            z-index: 9999;
+            padding: 30px;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .pdf-wrapper {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            direction: rtl;
+        }
+        
+        .pdf-cover {
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            padding: 40px 30px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .pdf-section-title {
+            color: #1e4a3b;
+            font-size: 20px;
+            font-weight: 800;
+            margin: 30px 0 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #52b788;
+        }
+        
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 11px;
+            border: 1px solid #52b788;
+        }
+        
+        .pdf-table th {
+            background: #1e4a3b;
+            color: white;
+            padding: 8px;
+            text-align: center;
+        }
+        
+        .pdf-table td {
+            padding: 6px;
+            border: 1px solid #e4f2e4;
+            text-align: center;
+        }
+        
+        .pdf-footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #0e3b2c 0%, #1b5e3f 100%);
+            color: white;
+            border-radius: 15px;
+        }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #1e4a3b 0%, #2d6a4e 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="main-header text-center no-print">
+        <div class="container">
+            <span class="company-badge mb-3">
+                <i class="fas fa-file-invoice-dollar me-2"></i>تكاليف | حلول أعمال ذكية
+                <span class="uae-badge"><i class="fas fa-flag me-1"></i>الإمارات العربية المتحدة</span>
+            </span>
+            <h1 class="display-4 fw-bold mt-3" style="color: white;">
+                <i class="fas fa-chart-line me-3"></i>
+                استبيان ضريبة القيمة المضافة (VAT)
+            </h1>
+            <p class="lead" style="color: white;">خدمة الاستشارات الضريبية في الإمارات - تحليل وتقييم الالتزام بضريبة القيمة المضافة (المبيعات، المشتريات، الإقرارات، الإعفاءات)</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Tabs -->
+        <ul class="nav nav-tabs-custom nav-fill" id="myTab" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="data-entry-tab" data-bs-toggle="tab" data-bs-target="#dataEntry" type="button" role="tab">
+                    <i class="fas fa-edit me-2"></i> استبيان المعلومات
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="preview-tab" data-bs-toggle="tab" data-bs-target="#preview" type="button" role="tab">
+                    <i class="fas fa-eye me-2"></i> معاينة التقرير
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Tab 1: Data Entry -->
+            <div class="tab-pane fade show active" id="dataEntry" role="tabpanel">
+                <!-- بيانات الشركة الأساسية -->
+                <div class="section-card">
+                    <h3 class="section-title"><i class="fas fa-building"></i> بيانات الشركة الأساسية</h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required-field">اسم الشركة (بالعربية)</label>
+                            <input type="text" class="form-control" id="companyNameAr" placeholder="أدخل اسم الشركة بالعربية">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required-field">اسم الشركة (بالإنجليزية)</label>
+                            <input type="text" class="form-control" id="companyNameEn" placeholder="Company Name in English">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label required-field">الرقم الضريبي (TRN)</label>
+                            <input type="text" class="form-control" id="taxRegistrationNumber" placeholder="مثال: 100000000000000">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">رقم السجل التجاري</label>
+                            <input type="text" class="form-control" id="commercialLicense" placeholder="رقم الرخصة التجارية">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">الإمارة</label>
+                            <select class="form-select" id="emirate">
+                                <option value="">اختر الإمارة</option>
+                                <option value="أبوظبي">أبوظبي</option>
+                                <option value="دبي">دبي</option>
+                                <option value="الشارقة">الشارقة</option>
+                                <option value="عجمان">عجمان</option>
+                                <option value="أم القيوين">أم القيوين</option>
+                                <option value="رأس الخيمة">رأس الخيمة</option>
+                                <option value="الفجيرة">الفجيرة</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required-field">جهة الاتصال الرئيسية</label>
+                            <input type="text" class="form-control" id="contactPerson" placeholder="اسم المسؤول عن الضرائب">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required-field">البريد الإلكتروني</label>
+                            <input type="email" class="form-control" id="clientEmail" placeholder="email@company.com">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required-field">رقم الهاتف</label>
+                            <input type="tel" class="form-control" id="clientPhone" placeholder="+971 XX XXX XXXX">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">تاريخ التعبئة</label>
+                            <input type="date" class="form-control" id="submissionDate" value="2026-03-25">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الفترة الضريبية المراد تحليلها -->
+                <div class="section-card">
+                    <h3 class="section-title"><i class="fas fa-calendar-alt"></i> الفترة الضريبية المطلوب تحليلها</h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required-field">بداية الفترة الضريبية</label>
+                            <input type="date" class="form-control" id="taxPeriodStart">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label required-field">نهاية الفترة الضريبية</label>
+                            <input type="date" class="form-control" id="taxPeriodEnd">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">نظام الإقرارات</label>
+                            <select class="form-select" id="vatReturnSystem">
+                                <option value="">اختر النظام</option>
+                                <option value="شهري">شهري</option>
+                                <option value="ربع سنوي">ربع سنوي</option>
+                                <option value="سنوي">سنوي</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">عدد الإقرارات خلال الفترة</label>
+                            <input type="number" class="form-control" id="returnsCount" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المبيعات والإيرادات (ضريبة القيمة المضافة) -->
+                <div class="section-card">
+                    <h3 class="section-title"><i class="fas fa-chart-line"></i> المبيعات والإيرادات (VAT on Sales)</h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">إجمالي المبيعات (شامل الضريبة)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="totalSales" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">صافي المبيعات (قبل الضريبة)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="netSales" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">المبيعات الخاضعة للنسبة 5%</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="standardRateSales" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                            <div class="small text-muted mt-1"><span class="rate-badge rate-standard">5%</span> المبيعات التي تم تحصيل ضريبة 5% عليها</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">المبيعات الخاضعة للنسبة 0%</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="zeroRateSales" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                            <div class="small text-muted mt-1"><span class="rate-badge rate-zero">0%</span> الصادرات، النقل الدولي، بعض الخدمات الصحية</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">المبيعات المعفاة</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="exemptSales" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                            <div class="small text-muted mt-1"><span class="rate-badge rate-exempt">معفاة</span> بعض الخدمات المالية، التأمين، العقار السكني</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ضريبة القيمة المضافة المحصلة</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="vatCollected" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المشتريات والمصروفات (ضريبة القيمة المضافة) -->
+                <div class="section-card">
+                    <h3 class="section-title"><i class="fas fa-shopping-cart"></i> المشتريات والمصروفات (VAT on Purchases)</h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">إجمالي المشتريات (شامل الضريبة)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="totalPurchases" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">صافي المشتريات (قبل الضريبة)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="netPurchases" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">المشتريات الخاضعة للضريبة (قابلة للخصم)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="taxablePurchases" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">المشتريات غير القابلة للخصم</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="nonDeductiblePurchases" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ضريبة القيمة المضافة المدفوعة (القابلة للخصم)</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="vatPaid" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">ضريبة القيمة المضافة غير القابلة للخصم</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="vatNonDeductible" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الإقرارات والتسويات -->
+                <div class="section-card">
+                    <h3 class="section-title"><i class="fas fa-file-alt"></i> الإقرارات والتسويات</h3>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">عدد الإقرارات المقدمة</label>
+                            <input type="number" class="form-control" id="returnsFiled" placeholder="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">عدد الإقرارات المتأخرة</label>
+                            <input type="number" class="form-control" id="overdueReturns" placeholder="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">قيمة الغرامات المسددة</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="penaltiesPaid" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">قيمة الغرامات المستحقة</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="penaltiesDue" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">أرصدة ضريبية مستحقة من الهيئة</label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="taxCredits" placeholder="0.00">
+                                <span class="input-group-text">درهم</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الحساب التلقائي لصافي الضريبة -->
+                <div class="calc-box" id="vatCalculationBox">
+                    <h5 class="mb-3"><i class="fas fa-calculator me-2"></i> حساب صافي ضريبة القيمة المضافة المستحقة</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <span>ضريبة القيمة المضافة المحصلة (من المبيعات):</span>
+                            <strong id="displayVatCollected" class="float-start">0.00 درهم</strong>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <span>ضريبة القيمة المضافة المدفوعة (القابلة للخصم):</span>
+                            <strong id="displayVatPaid" class="float-start">0.00 درهم</strong>
+                        </div>
+                        <div class="col-md-12 mt-2 pt-2 border-top">
+                            <span class="fs-5">صافي ضريبة القيمة المضافة المستحقة للهيئة:</span>
+                            <strong id="displayNetVat" class="float-start fs-4" style="color: #c8102e;">0.00 درهم</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الإعفاءات والاستثناءات -->
+                <div class="section-card">
+                    <h3 class="section-title"><i class="fas fa-percent"></i> الإعفاءات والاستثناءات</h3>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">هل تستفيد من إعفاء ضريبة القيمة المضافة؟</label>
+                            <select class="form-select" id="hasVatExemption">
+                                <option value="لا">لا</option>
+                                <option value="نعم - إعفاء كامل">نعم - إعفاء كامل</option>
+                                <option value="نعم - إعفاء جزئي">نعم - إعفاء جزئي</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">نوع الإعفاء</label>
+                            <input type="text" class="form-control" id="exemptionType" placeholder="مثال: منطقة حرة، خدمات صحية، تعليم...">
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">تفاصيل الإعفاءات</label>
+                            <textarea class="form-control" id="exemptionDetails" rows="2" placeholder="اذكر تفاصيل الإعفاءات من ضريبة القيمة المضافة"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- الفحوصات والمراجعات -->
+                <div class="section-card">
+                    <h3 class="section-title"><i class="fas fa-search"></i> الفحوصات والمراجعات الضريبية</h3>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">عدد فحوصات ضريبة القيمة المضافة السابقة</label>
+                            <input type="number" class="form-control" id="vatAuditsCount" placeholder="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">نتيجة آخر فحص</label>
+                            <select class="form-select" id="lastVatAuditResult">
+                                <option value="">اختر النتيجة</option>
+                                <option value="لا يوجد فحوصات سابقة">لا يوجد فحوصات سابقة</option>
+                                <option value="متوافق - بدون تعديلات">متوافق - بدون تعديلات</option>
+                                <option value="تعديلات - تم السداد">تعديلات - تم السداد</option>
+                                <option value="تعديلات - تحت الاعتراض">تعديلات - تحت الاعتراض</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">فحص جارٍ حالياً</label>
+                            <select class="form-select" id="ongoingVatAudit">
+                                <option value="لا">لا</option>
+                                <option value="نعم - قيد المراجعة">نعم - قيد المراجعة</option>
+                                <option value="نعم - قيد الفحص الميداني">نعم - قيد الفحص الميداني</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- معلومات إضافية -->
+                <div class="section-card">
+                    <h3 class="section-title"><i class="fas fa-info-circle"></i> معلومات إضافية</h3>
+                    <div class="mb-3">
+                        <label class="form-label">الأنشطة الخاصة أو المعاملات الاستثنائية</label>
+                        <textarea class="form-control" id="specialTransactions" rows="2" placeholder="معاملات مع مناطق حرة، معاملات دولية، استيراد/تصدير..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">ملاحظات إضافية</label>
+                        <textarea class="form-control" id="additionalInfo" rows="3" placeholder="أي معلومات إضافية تتعلق بضريبة القيمة المضافة"></textarea>
+                    </div>
+                </div>
+
+                <!-- إقرار وتوقيع -->
+                <div class="declaration-box">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="declarationCheck">
+                                <label class="form-check-label" for="declarationCheck">
+                                    أقر بأن جميع البيانات المقدمة في هذا الاستبيان صحيحة وكاملة، وأتحمل مسؤولية دقتها. وأوافق على استخدامها لغرض تقديم الاستشارات الضريبية.
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">اسم المقر</label>
+                            <input type="text" class="form-control" id="declarantName" placeholder="الاسم الكامل">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">المنصب</label>
+                            <input type="text" class="form-control" id="declarantPosition" placeholder="المسمى الوظيفي">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">التاريخ</label>
+                            <input type="date" class="form-control" id="declarationDate" value="2026-03-25">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 mb-4">
+                    <button class="btn btn-custom btn-lg" onclick="refreshPreview()"><i class="fas fa-sync-alt me-2"></i> تحديث المعاينة</button>
+                    <button class="btn btn-custom btn-lg mx-2" onclick="resetForm()"><i class="fas fa-undo me-2"></i> إعادة تعيين</button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Preview -->
+            <div class="tab-pane fade" id="preview" role="tabpanel">
+                <div class="card">
+                    <div class="card-header"><i class="fas fa-file-alt me-2"></i> معاينة تقرير ضريبة القيمة المضافة (VAT)</div>
+                    <div class="card-body" id="previewContent"></div>
+                </div>
+                <div class="text-center mb-4 no-print">
+                    <button class="btn btn-excel btn-lg mx-2" onclick="exportToExcel()"><i class="fas fa-file-excel me-2"></i> تصدير (Excel)</button>
+                    <button class="btn btn-pdf btn-lg mx-2" onclick="exportToPDF(event)"><i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)</button>
+                    <button class="btn btn-custom btn-lg mx-2" onclick="window.print()"><i class="fas fa-print me-2"></i> طباعة</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer no-print">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <h5 style="color: #52b788;">تكاليف - حلول أعمال ذكية</h5>
+                    <p style="color: #e4f2e4;">نقدم خدمات الاستشارات الضريبية في الإمارات العربية المتحدة.</p>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 style="color: #52b788;"><i class="fas fa-address-card me-2"></i>معلومات الاتصال</h5>
+                    <div class="contact-item"><i class="fas fa-map-marker-alt"></i> دبي - الإمارات العربية المتحدة</div>
+                    <div class="contact-item"><i class="fas fa-phone-alt"></i><a href="tel:+97145678901" class="footer-links">+971 4 567 8901</a></div>
+                    <div class="contact-item"><i class="fas fa-envelope"></i><a href="mailto:tax@takalief.com" class="footer-links">tax@takalief.com</a></div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <h5 style="color: #52b788;"><i class="fas fa-share-alt me-2"></i>تابعنا على</h5>
+                    <div class="text-center">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr>
+            <div class="row mt-3">
+                <div class="col-md-12 text-center">
+                    <p class="mb-0" style="color: #e4f2e4;"><i class="fas fa-copyright me-2" style="color: #52b788;"></i>2026 تكاليف - جميع الحقوق محفوظة</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div id="pdf-export-container"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        function updateVatCalculation() {
+            var vatCollected = parseFloat(document.getElementById('vatCollected').value) || 0;
+            var vatPaid = parseFloat(document.getElementById('vatPaid').value) || 0;
+            var netVat = vatCollected - vatPaid;
+            
+            document.getElementById('displayVatCollected').innerHTML = vatCollected.toFixed(2) + ' درهم';
+            document.getElementById('displayVatPaid').innerHTML = vatPaid.toFixed(2) + ' درهم';
+            document.getElementById('displayNetVat').innerHTML = netVat.toFixed(2) + ' درهم';
+            
+            return netVat;
+        }
+        
+        function getFieldValue(id, defaultValue) {
+            if (defaultValue === undefined) defaultValue = '—';
+            var element = document.getElementById(id);
+            return element && element.value.trim() !== '' ? element.value.trim() : defaultValue;
+        }
+        
+        function getNumberValue(id, defaultValue) {
+            var val = parseFloat(document.getElementById(id)?.value) || 0;
+            return val;
+        }
+        
+        function refreshPreview() {
+            var netVat = updateVatCalculation();
+            var vatCollected = getNumberValue('vatCollected');
+            var vatPaid = getNumberValue('vatPaid');
+            
+            var previewHtml = `
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-building me-2"></i>بيانات الشركة الأساسية</h4>
+                    <div class="preview-item"><span class="preview-label">اسم الشركة (عربي)</span><span class="preview-value">${getFieldValue('companyNameAr')}</span></div>
+                    <div class="preview-item"><span class="preview-label">اسم الشركة (إنجليزي)</span><span class="preview-value">${getFieldValue('companyNameEn')}</span></div>
+                    <div class="preview-item"><span class="preview-label">الرقم الضريبي (TRN)</span><span class="preview-value">${getFieldValue('taxRegistrationNumber')}</span></div>
+                    <div class="preview-item"><span class="preview-label">رقم السجل التجاري</span><span class="preview-value">${getFieldValue('commercialLicense')}</span></div>
+                    <div class="preview-item"><span class="preview-label">الإمارة</span><span class="preview-value">${getFieldValue('emirate')}</span></div>
+                    <div class="preview-item"><span class="preview-label">جهة الاتصال</span><span class="preview-value">${getFieldValue('contactPerson')}</span></div>
+                    <div class="preview-item"><span class="preview-label">البريد الإلكتروني</span><span class="preview-value">${getFieldValue('clientEmail')}</span></div>
+                    <div class="preview-item"><span class="preview-label">رقم الهاتف</span><span class="preview-value">${getFieldValue('clientPhone')}</span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-calendar-alt me-2"></i>الفترة الضريبية</h4>
+                    <div class="preview-item"><span class="preview-label">بداية الفترة</span><span class="preview-value">${getFieldValue('taxPeriodStart')}</span></div>
+                    <div class="preview-item"><span class="preview-label">نهاية الفترة</span><span class="preview-value">${getFieldValue('taxPeriodEnd')}</span></div>
+                    <div class="preview-item"><span class="preview-label">نظام الإقرارات</span><span class="preview-value">${getFieldValue('vatReturnSystem')}</span></div>
+                    <div class="preview-item"><span class="preview-label">عدد الإقرارات</span><span class="preview-value">${getFieldValue('returnsCount')}</span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-chart-line me-2"></i>المبيعات والإيرادات</h4>
+                    <div class="preview-item"><span class="preview-label">إجمالي المبيعات (شامل الضريبة)</span><span class="preview-value">${getFieldValue('totalSales', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">صافي المبيعات (قبل الضريبة)</span><span class="preview-value">${getFieldValue('netSales', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">المبيعات الخاضعة للنسبة 5%</span><span class="preview-value">${getFieldValue('standardRateSales', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">المبيعات الخاضعة للنسبة 0%</span><span class="preview-value">${getFieldValue('zeroRateSales', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">المبيعات المعفاة</span><span class="preview-value">${getFieldValue('exemptSales', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">ضريبة القيمة المضافة المحصلة</span><span class="preview-value">${vatCollected.toFixed(2)} درهم</span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-shopping-cart me-2"></i>المشتريات والمصروفات</h4>
+                    <div class="preview-item"><span class="preview-label">إجمالي المشتريات (شامل الضريبة)</span><span class="preview-value">${getFieldValue('totalPurchases', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">صافي المشتريات (قبل الضريبة)</span><span class="preview-value">${getFieldValue('netPurchases', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">المشتريات الخاضعة للضريبة (قابلة للخصم)</span><span class="preview-value">${getFieldValue('taxablePurchases', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">المشتريات غير القابلة للخصم</span><span class="preview-value">${getFieldValue('nonDeductiblePurchases', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">ضريبة القيمة المضافة المدفوعة (القابلة للخصم)</span><span class="preview-value">${vatPaid.toFixed(2)} درهم</span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-file-alt me-2"></i>الإقرارات والتسويات</h4>
+                    <div class="preview-item"><span class="preview-label">عدد الإقرارات المقدمة</span><span class="preview-value">${getFieldValue('returnsFiled')}</span></div>
+                    <div class="preview-item"><span class="preview-label">عدد الإقرارات المتأخرة</span><span class="preview-value">${getFieldValue('overdueReturns')}</span></div>
+                    <div class="preview-item"><span class="preview-label">قيمة الغرامات المسددة</span><span class="preview-value">${getFieldValue('penaltiesPaid', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">قيمة الغرامات المستحقة</span><span class="preview-value">${getFieldValue('penaltiesDue', '0')} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">أرصدة ضريبية مستحقة</span><span class="preview-value">${getFieldValue('taxCredits', '0')} درهم</span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-calculator me-2"></i>ملخص ضريبة القيمة المضافة</h4>
+                    <div class="preview-item"><span class="preview-label">ضريبة القيمة المضافة المحصلة</span><span class="preview-value">${vatCollected.toFixed(2)} درهم</span></div>
+                    <div class="preview-item"><span class="preview-label">ضريبة القيمة المضافة المدفوعة (القابلة للخصم)</span><span class="preview-value">${vatPaid.toFixed(2)} درهم</span></div>
+                    <div class="preview-item" style="background: #e8f5e9;"><span class="preview-label"><strong>صافي ضريبة القيمة المضافة المستحقة</strong></span><span class="preview-value"><strong style="color: #c8102e;">${netVat.toFixed(2)} درهم</strong></span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-percent me-2"></i>الإعفاءات والاستثناءات</h4>
+                    <div class="preview-item"><span class="preview-label">وجود إعفاءات</span><span class="preview-value">${getFieldValue('hasVatExemption')}</span></div>
+                    <div class="preview-item"><span class="preview-label">نوع الإعفاء</span><span class="preview-value">${getFieldValue('exemptionType')}</span></div>
+                    <div class="preview-item"><span class="preview-label">تفاصيل الإعفاءات</span><span class="preview-value">${getFieldValue('exemptionDetails')}</span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-search me-2"></i>الفحوصات والمراجعات</h4>
+                    <div class="preview-item"><span class="preview-label">عدد فحوصات VAT السابقة</span><span class="preview-value">${getFieldValue('vatAuditsCount')}</span></div>
+                    <div class="preview-item"><span class="preview-label">نتيجة آخر فحص</span><span class="preview-value">${getFieldValue('lastVatAuditResult')}</span></div>
+                    <div class="preview-item"><span class="preview-label">فحص جارٍ حالياً</span><span class="preview-value">${getFieldValue('ongoingVatAudit')}</span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-info-circle me-2"></i>معلومات إضافية</h4>
+                    <div class="preview-item"><span class="preview-label">المعاملات الخاصة</span><span class="preview-value">${getFieldValue('specialTransactions')}</span></div>
+                    <div class="preview-item"><span class="preview-label">ملاحظات إضافية</span><span class="preview-value">${getFieldValue('additionalInfo')}</span></div>
+                </div>
+                
+                <div class="preview-card">
+                    <h4 style="color: #1e4a3b;"><i class="fas fa-signature me-2"></i>الإقرار والتوقيع</h4>
+                    <div class="preview-item"><span class="preview-label">اسم المقر</span><span class="preview-value">${getFieldValue('declarantName')}</span></div>
+                    <div class="preview-item"><span class="preview-label">المنصب</span><span class="preview-value">${getFieldValue('declarantPosition')}</span></div>
+                    <div class="preview-item"><span class="preview-label">التاريخ</span><span class="preview-value">${getFieldValue('declarationDate')}</span></div>
+                    <div class="preview-item"><span class="preview-label">حالة الإقرار</span><span class="preview-value">${document.getElementById('declarationCheck').checked ? '✓ تم الإقرار' : 'لم يتم الإقرار بعد'}</span></div>
+                </div>
+                
+                <div class="preview-card text-center">
+                    <hr>
+                    <p style="color: #1e4a3b; font-weight: 600;"><i class="fas fa-check-circle me-2"></i>تم تعبئة استبيان ضريبة القيمة المضافة (VAT) بنجاح</p>
+                    <p class="text-muted small">تاريخ الإصدار: ${new Date().toLocaleDateString('ar-EG')}</p>
+                </div>
+            `;
+            document.getElementById('previewContent').innerHTML = previewHtml;
+        }
+        
+        function resetForm() {
+            if (confirm('هل أنت متأكد من إعادة تعيين جميع البيانات؟')) {
+                location.reload();
+            }
+        }
+        
+        function exportToExcel() {
+            var companyName = getFieldValue('companyNameAr', 'شركة');
+            var vatCollected = getNumberValue('vatCollected');
+            var vatPaid = getNumberValue('vatPaid');
+            var netVat = vatCollected - vatPaid;
+            
+            var excelData = [
+                ['استبيان ضريبة القيمة المضافة (VAT) - تكاليف (الإمارات)'],
+                ['تاريخ التقرير', new Date().toLocaleDateString('ar-EG')],
+                ['اسم الشركة', companyName],
+                ['الرقم الضريبي (TRN)', getFieldValue('taxRegistrationNumber')],
+                [],
+                ['1. بيانات الشركة الأساسية'],
+                ['اسم الشركة (عربي)', getFieldValue('companyNameAr')],
+                ['اسم الشركة (إنجليزي)', getFieldValue('companyNameEn')],
+                ['الرقم الضريبي (TRN)', getFieldValue('taxRegistrationNumber')],
+                ['رقم السجل التجاري', getFieldValue('commercialLicense')],
+                ['الإمارة', getFieldValue('emirate')],
+                ['جهة الاتصال', getFieldValue('contactPerson')],
+                ['البريد الإلكتروني', getFieldValue('clientEmail')],
+                ['رقم الهاتف', getFieldValue('clientPhone')],
+                [],
+                ['2. الفترة الضريبية'],
+                ['بداية الفترة', getFieldValue('taxPeriodStart')],
+                ['نهاية الفترة', getFieldValue('taxPeriodEnd')],
+                ['نظام الإقرارات', getFieldValue('vatReturnSystem')],
+                ['عدد الإقرارات', getFieldValue('returnsCount')],
+                [],
+                ['3. المبيعات والإيرادات'],
+                ['إجمالي المبيعات (شامل الضريبة)', getFieldValue('totalSales', '0') + ' درهم'],
+                ['صافي المبيعات (قبل الضريبة)', getFieldValue('netSales', '0') + ' درهم'],
+                ['المبيعات الخاضعة للنسبة 5%', getFieldValue('standardRateSales', '0') + ' درهم'],
+                ['المبيعات الخاضعة للنسبة 0%', getFieldValue('zeroRateSales', '0') + ' درهم'],
+                ['المبيعات المعفاة', getFieldValue('exemptSales', '0') + ' درهم'],
+                ['ضريبة القيمة المضافة المحصلة', vatCollected.toFixed(2) + ' درهم'],
+                [],
+                ['4. المشتريات والمصروفات'],
+                ['إجمالي المشتريات (شامل الضريبة)', getFieldValue('totalPurchases', '0') + ' درهم'],
+                ['صافي المشتريات (قبل الضريبة)', getFieldValue('netPurchases', '0') + ' درهم'],
+                ['المشتريات الخاضعة للضريبة (قابلة للخصم)', getFieldValue('taxablePurchases', '0') + ' درهم'],
+                ['المشتريات غير القابلة للخصم', getFieldValue('nonDeductiblePurchases', '0') + ' درهم'],
+                ['ضريبة القيمة المضافة المدفوعة (القابلة للخصم)', vatPaid.toFixed(2) + ' درهم'],
+                [],
+                ['5. الإقرارات والتسويات'],
+                ['عدد الإقرارات المقدمة', getFieldValue('returnsFiled')],
+                ['عدد الإقرارات المتأخرة', getFieldValue('overdueReturns')],
+                ['قيمة الغرامات المسددة', getFieldValue('penaltiesPaid', '0') + ' درهم'],
+                ['قيمة الغرامات المستحقة', getFieldValue('penaltiesDue', '0') + ' درهم'],
+                ['أرصدة ضريبية مستحقة', getFieldValue('taxCredits', '0') + ' درهم'],
+                [],
+                ['6. ملخص ضريبة القيمة المضافة'],
+                ['ضريبة القيمة المضافة المحصلة', vatCollected.toFixed(2) + ' درهم'],
+                ['ضريبة القيمة المضافة المدفوعة (القابلة للخصم)', vatPaid.toFixed(2) + ' درهم'],
+                ['صافي ضريبة القيمة المضافة المستحقة', netVat.toFixed(2) + ' درهم'],
+                [],
+                ['7. الإعفاءات والاستثناءات'],
+                ['وجود إعفاءات', getFieldValue('hasVatExemption')],
+                ['نوع الإعفاء', getFieldValue('exemptionType')],
+                ['تفاصيل الإعفاءات', getFieldValue('exemptionDetails')],
+                [],
+                ['8. الفحوصات والمراجعات'],
+                ['عدد فحوصات VAT السابقة', getFieldValue('vatAuditsCount')],
+                ['نتيجة آخر فحص', getFieldValue('lastVatAuditResult')],
+                ['فحص جارٍ حالياً', getFieldValue('ongoingVatAudit')],
+                [],
+                ['9. معلومات إضافية'],
+                ['المعاملات الخاصة', getFieldValue('specialTransactions')],
+                ['ملاحظات إضافية', getFieldValue('additionalInfo')],
+                [],
+                ['10. الإقرار والتوقيع'],
+                ['اسم المقر', getFieldValue('declarantName')],
+                ['المنصب', getFieldValue('declarantPosition')],
+                ['التاريخ', getFieldValue('declarationDate')],
+                ['حالة الإقرار', document.getElementById('declarationCheck').checked ? 'تم الإقرار' : 'لم يتم الإقرار'],
+                [],
+                ['للتواصل: tax@takalief.com | +971 4 567 8901'],
+                ['www.takalief.com']
+            ];
+            
+            var wb = XLSX.utils.book_new();
+            var ws = XLSX.utils.aoa_to_sheet(excelData);
+            XLSX.utils.book_append_sheet(wb, ws, 'ضريبة القيمة المضافة VAT');
+            XLSX.writeFile(wb, 'VAT_Questionnaire_' + companyName.replace(/\s/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.xlsx');
+            alert('تم تصدير استبيان Excel بنجاح!');
+        }
+        
+        async function exportToPDF(event) {
+            try {
+                var exportBtn = event.target;
+                var originalText = exportBtn.innerHTML;
+                exportBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> جاري إعداد التقرير...';
+                exportBtn.disabled = true;
+                
+                var pdfContainer = document.getElementById('pdf-export-container');
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '1';
+                pdfContainer.style.position = 'absolute';
+                pdfContainer.style.top = '0';
+                pdfContainer.style.left = '0';
+                pdfContainer.style.zIndex = '9999';
+                
+                var companyName = getFieldValue('companyNameAr', 'غير محدد');
+                var clientName = getFieldValue('contactPerson', 'غير محدد');
+                var currentDate = new Date().toLocaleDateString('ar-EG');
+                var vatCollected = getNumberValue('vatCollected');
+                var vatPaid = getNumberValue('vatPaid');
+                var netVat = vatCollected - vatPaid;
+                
+                var pdfWrapper = document.createElement('div');
+                pdfWrapper.className = 'pdf-wrapper';
+                pdfWrapper.innerHTML = `
+                    <div class="pdf-cover">
+                        <h1>استبيان ضريبة القيمة المضافة (VAT)</h1>
+                        <h3>Value Added Tax (VAT) Questionnaire - UAE</h3>
+                        <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 30px;">
+                            <p><i class="fas fa-building me-2"></i>الشركة: ${companyName}</p>
+                            <p><i class="fas fa-id-card me-2"></i>الرقم الضريبي: ${getFieldValue('taxRegistrationNumber')}</p>
+                            <p><i class="fas fa-user me-2"></i>جهة الاتصال: ${clientName}</p>
+                            <p><i class="fas fa-calendar me-2"></i>تاريخ التقرير: ${currentDate}</p>
+                        </div>
+                    </div>
+                    <div style="page-break-before: always;">
+                        <h2 class="pdf-section-title">1. بيانات الشركة الأساسية</h2>
+                        <table class="pdf-table">   </table>
+                        <h2 class="pdf-section-title">2. الفترة الضريبية</h2>
+                        <h2 class="pdf-section-title">3. المبيعات والإيرادات</h2>
+                        <h2 class="pdf-section-title">4. المشتريات والمصروفات</h2>
+                        <h2 class="pdf-section-title">5. ملخص ضريبة القيمة المضافة</h2>
+                        <h2 class="pdf-section-title">6. الإقرارات والتسويات</h2>
+                        <h2 class="pdf-section-title">7. الإعفاءات والاستثناءات</h2>
+                        <h2 class="pdf-section-title">8. الفحوصات والمراجعات</h2>
+                        <h2 class="pdf-section-title">9. معلومات إضافية</h2>
+                        <h2 class="pdf-section-title">10. الإقرار والتوقيع</h2>
+                    </div>
+                    <div style="page-break-before: always; margin-top: 40px;">
+                        <div class="pdf-footer">
+                            <div style="font-size: 20px; font-weight: 700; color: #52b788;">تكاليف - حلول أعمال ذكية</div>
+                            <div>دبي - الإمارات العربية المتحدة | +971 4 567 8901 | tax@takalief.com</div>
+                            <hr style="width: 150px; margin: 15px auto;">
+                            <p>تم تعبئة هذا الاستبيان لتقييم ضريبة القيمة المضافة للشركة</p>
+                            <p>تاريخ الإصدار: ${currentDate}</p>
+                            <p style="margin-top: 20px;">توقيع العميل: _________________________</p>
+                            <p>جميع الحقوق محفوظة © 2026</p>
+                        </div>
+                    </div>
+                `;
+                
+                // Build complete PDF content
+                var fullHtml = `
+                    <div class="pdf-cover">
+                        <h1>استبيان ضريبة القيمة المضافة (VAT)</h1>
+                        <h3>Value Added Tax (VAT) Questionnaire - UAE</h3>
+                        <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; margin-top: 30px;">
+                            <p><i class="fas fa-building me-2"></i>الشركة: ${companyName}</p>
+                            <p><i class="fas fa-id-card me-2"></i>الرقم الضريبي: ${getFieldValue('taxRegistrationNumber')}</p>
+                            <p><i class="fas fa-user me-2"></i>جهة الاتصال: ${clientName}</p>
+                            <p><i class="fas fa-calendar me-2"></i>تاريخ التقرير: ${currentDate}</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h2 class="pdf-section-title">1. بيانات الشركة الأساسية</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                            <tr><td><strong>اسم الشركة (عربي)</strong></td><td>${getFieldValue('companyNameAr')}</td></tr>
+                            <tr><td><strong>اسم الشركة (إنجليزي)</strong></td><td>${getFieldValue('companyNameEn')}</td></tr>
+                            <tr><td><strong>الرقم الضريبي (TRN)</strong></td><td>${getFieldValue('taxRegistrationNumber')}</td></tr>
+                            <tr><td><strong>رقم السجل التجاري</strong></td><td>${getFieldValue('commercialLicense')}</td></tr>
+                            <tr><td><strong>الإمارة</strong></td><td>${getFieldValue('emirate')}</td></tr>
+                            <tr><td><strong>جهة الاتصال</strong></td><td>${getFieldValue('contactPerson')}</td></tr>
+                            <tr><td><strong>البريد الإلكتروني</strong></td><td>${getFieldValue('clientEmail')}</td></tr>
+                            <tr><td><strong>رقم الهاتف</strong></td><td>${getFieldValue('clientPhone')}</td></tr>
+                        </table>
+                        
+                        <h2 class="pdf-section-title">2. الفترة الضريبية</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                            <tr><td><strong>بداية الفترة</strong></td><td>${getFieldValue('taxPeriodStart')}</td></tr>
+                            <tr><td><strong>نهاية الفترة</strong></td><td>${getFieldValue('taxPeriodEnd')}</td></tr>
+                            <tr><td><strong>نظام الإقرارات</strong></td><td>${getFieldValue('vatReturnSystem')}</td></tr>
+                            <tr><td><strong>عدد الإقرارات</strong></td><td>${getFieldValue('returnsCount')}</td></tr>
+                        </table>
+                        
+                        <h2 class="pdf-section-title">3. المبيعات والإيرادات</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                            <tr><td><strong>إجمالي المبيعات (شامل الضريبة)</strong></td><td>${getFieldValue('totalSales', '0')} درهم</td></tr>
+                            <tr><td><strong>صافي المبيعات (قبل الضريبة)</strong></td><td>${getFieldValue('netSales', '0')} درهم</td></tr>
+                            <tr><td><strong>المبيعات الخاضعة للنسبة 5%</strong></td><td>${getFieldValue('standardRateSales', '0')} درهم</td></tr>
+                            <tr><td><strong>المبيعات الخاضعة للنسبة 0%</strong></td><td>${getFieldValue('zeroRateSales', '0')} درهم</td></tr>
+                            <tr><td><strong>المبيعات المعفاة</strong></td><td>${getFieldValue('exemptSales', '0')} درهم</td></tr>
+                            <tr><td><strong>ضريبة القيمة المضافة المحصلة</strong></td><td>${vatCollected.toFixed(2)} درهم</td></tr>
+                        </table>
+                        
+                        <h2 class="pdf-section-title">4. المشتريات والمصروفات</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                            <tr><td><strong>إجمالي المشتريات (شامل الضريبة)</strong></td><td>${getFieldValue('totalPurchases', '0')} درهم</td></tr>
+                            <tr><td><strong>صافي المشتريات (قبل الضريبة)</strong></td><td>${getFieldValue('netPurchases', '0')} درهم</td></tr>
+                            <tr><td><strong>المشتريات الخاضعة للضريبة (قابلة للخصم)</strong></td><td>${getFieldValue('taxablePurchases', '0')} درهم</td></tr>
+                            <tr><td><strong>المشتريات غير القابلة للخصم</strong></td><td>${getFieldValue('nonDeductiblePurchases', '0')} درهم</td></tr>
+                            <tr><td><strong>ضريبة القيمة المضافة المدفوعة (القابلة للخصم)</strong></td><td>${vatPaid.toFixed(2)} درهم</td></tr>
+                        </table>
+                        
+                        <h2 class="pdf-section-title">5. ملخص ضريبة القيمة المضافة</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                            <tr><td><strong>ضريبة القيمة المضافة المحصلة</strong></td><td>${vatCollected.toFixed(2)} درهم</td></tr>
+                            <tr><td><strong>ضريبة القيمة المضافة المدفوعة (القابلة للخصم)</strong></td><td>${vatPaid.toFixed(2)} درهم</td></tr>
+                            <tr style="background: #e8f5e9;"><td><strong>صافي ضريبة القيمة المضافة المستحقة</strong></td><td><strong>${netVat.toFixed(2)} درهم</strong></td></tr>
+                        </table>
+                        
+                        <h2 class="pdf-section-title">6. الإقرارات والتسويات</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                            <tr><td><strong>عدد الإقرارات المقدمة</strong></td><td>${getFieldValue('returnsFiled')}</td></tr>
+                            <tr><td><strong>عدد الإقرارات المتأخرة</strong></td><td>${getFieldValue('overdueReturns')}</td></tr>
+                            <tr><td><strong>قيمة الغرامات المسددة</strong></td><td>${getFieldValue('penaltiesPaid', '0')} درهم</td></tr>
+                            <tr><td><strong>قيمة الغرامات المستحقة</strong></td><td>${getFieldValue('penaltiesDue', '0')} درهم</td></tr>
+                             <tr><td><strong>أرصدة ضريبية مستحقة</strong></td><td>${getFieldValue('taxCredits', '0')} درهم</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">7. الإعفاءات والاستثناءات</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                             <tr><td><strong>وجود إعفاءات</strong></td><td>${getFieldValue('hasVatExemption')}</td></tr>
+                             <tr><td><strong>نوع الإعفاء</strong></td><td>${getFieldValue('exemptionType')}</td></tr>
+                             <tr><td><strong>تفاصيل الإعفاءات</strong></td><td>${getFieldValue('exemptionDetails')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">8. الفحوصات والمراجعات</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                             <tr><td><strong>عدد فحوصات VAT السابقة</strong></td><td>${getFieldValue('vatAuditsCount')}</td></tr>
+                             <tr><td><strong>نتيجة آخر فحص</strong></td><td>${getFieldValue('lastVatAuditResult')}</td></tr>
+                             <tr><td><strong>فحص جارٍ حالياً</strong></td><td>${getFieldValue('ongoingVatAudit')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">9. معلومات إضافية</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                             <tr><td><strong>المعاملات الخاصة</strong></td><td>${getFieldValue('specialTransactions')}</td></tr>
+                             <tr><td><strong>ملاحظات إضافية</strong></td><td>${getFieldValue('additionalInfo')}</td></tr>
+                         </table>
+                        
+                        <h2 class="pdf-section-title">10. الإقرار والتوقيع</h2>
+                        <table class="pdf-table"><tr><th>البيان</th><th>القيمة</th></tr>
+                             <tr><td><strong>اسم المقر</strong></td><td>${getFieldValue('declarantName')}</td></tr>
+                             <tr><td><strong>المنصب</strong></td><td>${getFieldValue('declarantPosition')}</td></tr>
+                             <tr><td><strong>التاريخ</strong></td><td>${getFieldValue('declarationDate')}</td></tr>
+                             <tr><td><strong>حالة الإقرار</strong></td><td>${document.getElementById('declarationCheck').checked ? 'تم الإقرار' : 'لم يتم الإقرار'}</td></tr>
+                         </table>
+                    </div>
+                    <div style="page-break-before: always; margin-top: 40px;">
+                        <div class="pdf-footer">
+                            <div style="font-size: 20px; font-weight: 700; color: #52b788;">تكاليف - حلول أعمال ذكية</div>
+                            <div>دبي - الإمارات العربية المتحدة | +971 4 567 8901 | tax@takalief.com</div>
+                            <hr style="width: 150px; margin: 15px auto;">
+                            <p>تم تعبئة هذا الاستبيان لتقييم ضريبة القيمة المضافة للشركة</p>
+                            <p>تاريخ الإصدار: ${currentDate}</p>
+                            <p style="margin-top: 20px;">توقيع العميل: _________________________</p>
+                            <p>جميع الحقوق محفوظة © 2026</p>
+                        </div>
+                    </div>
+                `;
+                
+                pdfWrapper.innerHTML = fullHtml;
+                pdfContainer.appendChild(pdfWrapper);
+                await new Promise(resolve => setTimeout(resolve, 1500));
+                
+                var canvas = await html2canvas(pdfContainer, { scale: 2, backgroundColor: '#ffffff', logging: false });
+                var imgData = canvas.toDataURL('image/png');
+                var imgWidth = 210;
+                var pageHeight = 297;
+                var imgHeight = (canvas.height * imgWidth) / canvas.width;
+                var heightLeft = imgHeight;
+                var position = 0;
+                
+                var pdf = new jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                heightLeft -= pageHeight;
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight, undefined, 'FAST');
+                    heightLeft -= pageHeight;
+                }
+                
+                pdf.save('VAT_Questionnaire_' + companyName.replace(/[^\u0600-\u06FFa-zA-Z0-9]/g, '_') + '_' + new Date().toISOString().slice(0,10) + '.pdf');
+                
+                pdfContainer.innerHTML = '';
+                pdfContainer.style.opacity = '0';
+                pdfContainer.style.position = 'fixed';
+                pdfContainer.style.top = '-99999px';
+                
+                exportBtn.innerHTML = originalText;
+                exportBtn.disabled = false;
+                alert('تم تصدير استبيان PDF بنجاح!');
+            } catch (error) {
+                alert('حدث خطأ: ' + error.message);
+                var exportBtn = event.target;
+                exportBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i> تصدير التقرير (PDF)';
+                exportBtn.disabled = false;
+            }
+        }
+        
+        // Add event listeners for real-time calculation
+        document.getElementById('vatCollected').addEventListener('input', function() { updateVatCalculation(); refreshPreview(); });
+        document.getElementById('vatPaid').addEventListener('input', function() { updateVatCalculation(); refreshPreview(); });
+        
+        window.onload = function() {
+            updateVatCalculation();
+            refreshPreview();
+        };
+    </script>
+</body>
+</html>
